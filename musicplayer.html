@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enhanced Music Player</title>
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* --------------------------- GLOBAL STYLES --------------------------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #ffe0d8, #ffb8a8);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: 0.4s ease-in-out;
+    }
+
+    /* Dark Mode BG */
+    body.dark {
+      background: linear-gradient(135deg, #1a1a1a, #3a3a3a);
+      color: white;
+    }
+
+    /* --------------------------- PLAYER BOX --------------------------- */
+    .player {
+      width: 380px;
+      padding: 25px;
+      border-radius: 25px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 0 25px rgba(255, 120, 100, 0.4);
+      text-align: center;
+      transition: 0.4s ease-in-out;
+    }
+
+    body.dark .player {
+      background: rgba(30, 30, 30, 0.4);
+      box-shadow: 0 0 25px rgba(255, 80, 50, 0.5);
+      color: white;
+    }
+
+    /* --------------------------- COVER IMAGE --------------------------- */
+    .cover {
+      width: 240px;
+      height: 240px;
+      margin: auto;
+      border-radius: 20px;
+      background-size: cover;
+      background-position: center;
+      animation: rotate 10s linear infinite;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes rotate {
+      from {
+        transform: rotate(0deg)
+      }
+
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* --------------------------- WAVEFORM --------------------------- */
+    .wave {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      height: 40px;
+      gap: 5px;
+    }
+
+    .wave span {
+      width: 6px;
+      height: 10px;
+      background: #ff6f61;
+      border-radius: 5px;
+      animation: bounce 1s infinite ease-in-out;
+    }
+
+    body.dark .wave span {
+      background: #ff937a;
+    }
+
+    .wave span:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .wave span:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    .wave span:nth-child(4) {
+      animation-delay: 0.6s;
+    }
+
+    .wave span:nth-child(5) {
+      animation-delay: 0.8s;
+    }
+
+    @keyframes bounce {
+      0% {
+        height: 10px;
+      }
+
+      50% {
+        height: 35px;
+      }
+
+      100% {
+        height: 10px;
+      }
+    }
+
+    .wave.paused span {
+      animation-play-state: paused;
+    }
+
+    /* --------------------------- TEXT --------------------------- */
+    h2 {
+      margin-top: 20px;
+      font-size: 22px;
+    }
+
+    p {
+      margin-top: -5px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    /* --------------------------- CONTROL BUTTONS --------------------------- */
+    .controls button {
+      background: rgba(255, 255, 255, 0.3);
+      border: none;
+      padding: 12px;
+      margin: 8px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 20px;
+      transition: 0.2s;
+    }
+
+    .controls button:hover {
+      background: #ffc7b2;
+    }
+
+    body.dark .controls button:hover {
+      background: #ff6b57;
+    }
+
+    /* --------------------------- SLIDERS --------------------------- */
+    input[type="range"] {
+      width: 100%;
+      margin: 10px 0;
+      accent-color: #ff6f61;
+    }
+
+    /* Dark mode range change */
+    body.dark input[type="range"] {
+      accent-color: #ff937a;
+    }
+
+    /* --------------------------- PLAYLISTS --------------------------- */
+    .playlist {
+      margin-top: 15px;
+      max-height: 150px;
+      overflow-y: auto;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    body.dark .playlist {
+      background: rgba(50, 50, 50, 0.4);
+      color: white;
+    }
+
+    .song {
+      padding: 8px;
+      border-bottom: 1px solid rgba(255, 200, 200, 0.3);
+      cursor: pointer;
+    }
+
+    .song:hover {
+      background: rgba(255, 200, 200, 0.4);
+      border-radius: 10px;
+    }
+
+    body.dark .song:hover {
+      background: rgba(255, 120, 90, 0.4);
+    }
+
+    /* --------------------------- ACTION BUTTONS --------------------------- */
+    .actionBtn {
+      margin-top: 10px;
+      padding: 12px;
+      width: 100%;
+      background: #ff6f61;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      color: white;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .actionBtn:hover {
+      background: #ff5243;
+    }
+
+    /* --------------------------- DARK MODE TOGGLE --------------------------- */
+    .darkToggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      padding: 10px 20px;
+      background: #222;
+      color: white;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      border: none;
+    }
+
+    body.dark .darkToggle {
+      background: #ff6f61;
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="darkToggle" onclick="toggleDark()">🌙 Dark</button>
+
+  <div class="player">
+    <div id="cover" class="cover"></div>
+
+    <h2 id="title">Song Title</h2>
+    <p id="artist">Artist</p>
+
+    <div class="wave paused" id="wave">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <audio id="audio"></audio>
+
+    <div class="controls">
+      <button onclick="prevSong()">⏮</button>
+      <button onclick="togglePlay()" id="playBtn">▶</button>
+      <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <input type="range" id="progress" value="0">
+    <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+
+    <h3>Playlist</h3>
+    <div class="playlist" id="playlist"></div>
+
+    <button class="actionBtn" onclick="document.getElementById('file').click()">📂 Upload Song</button>
+    <input type="file" id="file" accept="audio/*" style="display:none" onchange="uploadSong(event)" />
+  </div>
+
+  <script>
+    let songs = [
+      { title: 'Heat Waves', artist: 'Glass Animals', src: 'songs/heatwaves.mp3', cover: 'covers/heatwaves.jpg' },
+      { title: 'Faded', artist: 'Alan Walker', src: 'songs/faded.mp3', cover: 'covers/faded.jpg' }
+    ];
+
+    let currentSong = 0;
+    let audio = document.getElementById("audio");
+
+    function loadSong(i) {
+      const s = songs[i];
+      audio.src = s.src;
+      document.getElementById("title").innerText = s.title;
+      document.getElementById("artist").innerText = s.artist;
+      document.getElementById("cover").style.backgroundImage = `url(${s.cover})`;
+      audio.load();
+    }
+
+    function togglePlay() {
+      let wave = document.getElementById("wave");
+
+      if (audio.paused) {
+        audio.play();
+        playBtn.innerText = "⏸";
+        wave.classList.remove("paused");
+      } else {
+        audio.pause();
+        playBtn.innerText = "▶";
+        wave.classList.add("paused");
+      }
+    }
+
+    function nextSong() {
+      currentSong = (currentSong + 1) % songs.length;
+      loadSong(currentSong);
+      audio.play();
+      playBtn.innerText = "⏸";
+      wave.classList.remove("paused");
+    }
+
+    function prevSong() {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong);
+      audio.play();
+      playBtn.innerText = "⏸";
+      wave.classList.remove("paused");
+    }
+
+    document.getElementById("progress").addEventListener("input", () => {
+      audio.currentTime = (progress.value * audio.duration) / 100;
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      progress.value = (audio.currentTime / audio.duration) * 100;
+    });
+
+    document.getElementById("volume").addEventListener("input", () => {
+      audio.volume = volume.value;
+    });
+
+    function renderPlaylist() {
+      const container = document.getElementById("playlist");
+      container.innerHTML = "";
+
+      songs.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "song";
+        div.innerText = `${s.title} - ${s.artist}`;
+
+        div.onclick = () => {
+          currentSong = i;
+          loadSong(i);
+          audio.play();
+          playBtn.innerText = "⏸";
+          wave.classList.remove("paused");
+        };
+
+        container.appendChild(div);
+      });
+    }
+
+    function uploadSong(event) {
+      const file = event.target.files[0];
+      const url = URL.createObjectURL(file);
+
+      songs.push({
+        title: file.name.replace(".mp3", ""),
+        artist: "Local File",
+        src: url,
+        cover: "covers/default.jpg"
+      });
+
+      renderPlaylist();
+    }
+
+    /* ---------------- DARK MODE ---------------- */
+    function toggleDark() {
+      document.body.classList.toggle("dark");
+    }
+
+    loadSong(currentSong);
+    renderPlaylist();
+  </script>
+
+</body>
+
+</html>
